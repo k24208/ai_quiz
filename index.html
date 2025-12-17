@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>人工知能概論 完全対策クイズ</title>
+    <style>
+        :root { --primary: #2196f3; --success: #4caf50; --error: #f44336; --bg: #f4f7f6; }
+        body { font-family: "Helvetica Neue", Arial, sans-serif; line-height: 1.6; max-width: 900px; margin: 0 auto; padding: 20px; background-color: var(--bg); color: #333; }
+        .card { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid var(--primary); padding-bottom: 10px; }
+        .stats-bar { display: flex; justify-content: space-between; font-weight: bold; color: #666; margin-bottom: 20px; }
+        .question-text { font-size: 1.2em; margin-bottom: 20px; font-weight: bold; color: #1a1a1a; }
+        .options { display: grid; gap: 12px; }
+        button.option-btn { padding: 15px; border: 2px solid #e0e0e0; border-radius: 8px; background: white; cursor: pointer; text-align: left; font-size: 1em; transition: all 0.2s; }
+        button.option-btn:hover:not(:disabled) { background: #f0f7ff; border-color: var(--primary); }
+        .correct { background: #e8f5e9 !important; border-color: var(--success) !important; color: #2e7d32; font-weight: bold; }
+        .wrong { background: #ffebee !important; border-color: var(--error) !important; color: #c62828; }
+        #explanation { display: none; margin-top: 20px; padding: 20px; border-radius: 8px; border-left: 6px solid var(--primary); background: #e3f2fd; }
+        #next-btn { display: none; width: 100%; margin-top: 25px; padding: 18px; background: var(--primary); color: white; border: none; border-radius: 8px; font-size: 1.1em; font-weight: bold; cursor: pointer; }
+        #next-btn:hover { background: #1976d2; }
+        #result-screen { display: none; text-align: center; }
+        .score-big { font-size: 3em; color: var(--primary); margin: 20px 0; }
+        .progress-container { width: 100%; background: #ddd; border-radius: 10px; height: 10px; margin-bottom: 20px; }
+        #progress-bar { height: 100%; background: var(--primary); width: 0%; border-radius: 10px; transition: width 0.3s; }
+    </style>
+</head>
+<body>
+
+<h1>人工知能概論 対策問題集</h1>
+
+<div id="quiz-screen">
+    <div class="progress-container"><div id="progress-bar"></div></div>
+    <div class="stats-bar">
+        <span id="q-count">Question 1/41</span>
+        <span id="score-count">正解: 0</span>
+    </div>
+    <div class="card">
+        <div class="question-text" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div id="explanation">
+            <strong>【解説】</strong><br><span id="exp-text"></span>
+        </div>
+        <button id="next-btn">次の問題へ進む</button>
+    </div>
+</div>
+
+<div id="result-screen" class="card">
+    <h2>試験終了</h2>
+    <div class="score-big" id="final-score">0 / 41</div>
+    <p id="feedback-text"></p>
+    <button onclick="location.reload()" style="padding:15px 30px; background:var(--primary); color:white; border:none; border-radius:5px; cursor:pointer;">最初から解き直す</button>
+</div>
+
+<script>
+const questions = [
+    // 1. 人工知能とは
+    { q: "1.1 人工知能の定義に関する説明として、不適切なものを 1 つ選べ。", options: ["専門家の間でも共有されている定義は未だにない。","「エージェント」として捉えた場合、単純な振る舞いの製品もAI搭載といえる。","同じシステムをAIだと主張する人とそうでない人がいてもおかしくない。","知的な処理能力を持つ機械であれば、誰もがそれをAIであると認めることができる。"], ans: 3, exp: "AIの定義は定まっておらず、人によって捉え方が異なるため「誰もが認める」という記述は不適切です。" },
+    { q: "1.2 機械学習を取り入れた人工知能に関する説明として、最も適しているものを 1 つ選べ。", options: ["サンプルデータが少なくても高い精度で学習する。","制御工学やシステム工学で培われた技術を利用している。","全ての振る舞いがあらかじめ決められている。","パターン認識という古くからの研究をベースにしている。"], ans: 3, exp: "機械学習は、統計学やパターン認識の研究をベースに発展してきました。" },
+    { q: "1.3 AI 効果の例として、最も適切なものを 1 つ選べ。", options: ["AIチャットボットが人間のように感じた。","検索エンジンの原理が認知されるとAIとは呼ばなくなった。","初めて見た青りんごを認識できた。","AIブームで家電がAI搭載を謳うようになった。"], ans: 1, exp: "AI効果とは、技術の原理が判明すると「それは知能ではなく単なる計算だ」と見なされる現象です。" },
+    { q: "1.4 人工知能が持つ知的な処理能力として、最も不適切なものを 1 つ選べ。", options: ["モノを高速に移動させる運動能力","自動車の位置を特定する推論能力","障害物を回避する経路判定能力","複数の人の音声を聴き分ける認識能力"], ans: 0, exp: "「運動能力」自体は物理的な機械性能であり、AIの直接的な知的処理（推論・判定・認識）とは区別されます。" },
+    { q: "1.5 1956 年に開催されたダートマス会議についての説明として、最も不適切なものを 1 つ選べ。", options: ["「人工知能」という言葉が初めて使われた。","数学の定理を自動証明できる可能性が示された。","著名な研究者たちが参加していた。","ENIACが紹介され、コンピュータが人間を凌駕する可能性が議論された。"], ans: 3, exp: "ENIACは1946年に完成しており、この会議の主役ではありません。" },
+    { q: "1.6 トイ・プログレムに関する説明として、最も不適切なものを 1 つ選べ。", options: ["「ハノイの塔」はトイ・プログレムではなく非常に複雑な問題であった。","本質を損なわない程度に問題を簡略化したものである。","実際の解決したい問題は、トイ・プログレムよりずっと複雑だった。","現実の問題が解けない限界が明らかになり、研究はいったん下火となった。"], ans: 0, exp: "ハノイの塔もルールが明確な「トイ・プログレム」の一種です。" },
+    { q: "1.7 人工知能技術の歴史に関する説明として、最も適切なものを 1 つ選べ。", options: ["初期のAIは複雑な問題を解くことしかできなかった。","第3次ブームでは人間の知識を利用する必要はない。","第2次ブームの機械学習は自ら特徴量を発見した。","第1次ブームの探索ベース手法は、人間が適切に定義できれば問題を解けた。"], ans: 3, exp: "第1次ブームの探索は、迷路やパズルなどルールが定義された問題に有効でした。" },
+    { q: "1.8 強い AI と弱い AI に関する説明として、不適切なものを 1 つ選べ。", options: ["ジョン・サールが提示した区分である。","ジョン・サールは「中国語の部屋」を使い、強いAIは実現可能だと主張した。","「中国語の部屋」は心がどこにあるかという思考実験である。","ロジャー・ペンローズは量子効果が必要なため既存のPCでは強いAIは不可と主張した。"], ans: 1, exp: "サールは「中国語の部屋」を用いて、強いAIの実現には否定的（意味を理解していない）な立場をとりました。" },
+    { q: "1.9 特徴量に関する説明として、不適切なものを 1 つ選べ。", options: ["特徴を量的に表したものを特徴量という。","機械に特徴量を発見させるのを特徴表現学習という。","ディープラーニングはプログラムに役立つ情報を特徴量として抽出している。","人間には理解できない特徴量を自動抽出するためブラックボックス型といわれる。"], ans: 3, exp: "ブラックボックスと言われるのは、抽出される特徴量自体というより、その組み合わせや判断プロセスが複雑すぎて解釈困難だからです。" },
+    { q: "1.10 シンギュラリティーに関する説明として、不適切なものを 1 つ選べ。", options: ["人間より賢くなることで、それが起きるのは2029年頃と予想されている。","AIが自分より賢いAIを作れるようになり、知能が無限に高まる。","技術開発速度が無限大になるので何が起きるか予想できない。","ホーキングやマスク、ビル・ゲイツも脅威論に同調している。"], ans: 0, exp: "レイ・カーツワイルは、シンギュラリティ（特異点）は2045年と予想しています（2029年はAIが人間並みになる年）。" },
+
+    // 2. 人工知能をめぐる動向
+    { q: "2.1 ボードゲームの探索の組み合わせの数が大きい順として正しいものは？", options: ["オセロ < チェス < 将棋 < 囲碁","オセロ < 囲碁 < 将棋 < チェス","オセロ < 将棋 < チェス < 囲碁","チェス < オセロ < 将棋 < 囲碁"], ans: 0, exp: "盤面が広く、自由度が高いほど組み合わせは増えます（囲碁が最大）。" },
+    { q: "2.2 機械学習とデータに関する説明として、不適切なものを 1 つ選べ。", options: ["サンプル数が多いほど望ましい結果が得られる。","ビッグデータにより機械学習が実用化レベルに至った。","スパムフィルタはビッグデータを利用せずに実用化に成功した。","ウェブ上の膨大な対話データにより統計的自然言語処理が可能になった。"], ans: 2, exp: "スパムフィルタなども、多くのユーザーから得られるデータ（ビッグデータ）により精度を高めてきました。" },
+    { q: "2.3 第 1 次 AI ブームにおける「探索」に関する説明として、最も不適切なものを 1 つ選べ。", options: ["幅優先探索はメモリがあまり必要ないが、深さ優先は多く必要。","迷路の分岐を網羅すると探索木を作成できる。","探索木は場合分けであり、コンピュータが得意とする。","解に到達する時間は探索方法により異なる。"], ans: 0, exp: "幅優先探索は全ノードを記憶するため、一般に深さ優先探索より多くのメモリを必要とします。" },
+    { q: "2.4 ビックデータについて述べたものとして、最も適切なものを 1 つ選べ。", options: ["データ量がEB(10億GB)以上のものを指す。","構造化されたデータのみを指す。","ビッグデータの利用が第3次AIブームの一因である。","データ量が膨大であるため更新頻度は低い。"], ans: 2, exp: "ビッグデータは量（Volume）、速度（Velocity）、多様性（Variety）が特徴です。" },
+    { q: "2.5 トランスフォーマーとLLMに関する説明として、最も不適切なものを 1 つ選べ。", options: ["文脈や状況で意味が変わることを効率よく学習できる。","パラメータ数を増やせば、学習データ量に関係なく性能は向上する。","特定の規模を超えると、想定外の能力を獲得することがある。","文章中の単語の位置を考慮し、関係性を広範囲に学習する。"], ans: 1, exp: "データ量が伴わないままパラメータだけ増やすと、過学習を起こしたり性能が頭打ちになります。" },
+    { q: "2.6 ディープラーニングの活用が進んだ理由として、最も不適切なものを 1 つ選べ。", options: ["Web上のデータが扱われるようになった。","GPUなどのハードウェアやビッグデータ基盤が発展した。","優れたアルゴリズムの開発が進んだ。","実ビジネスでルールベースAIの有益性が低下したため。"], ans: 3, exp: "ルールベースの有益性低下ではなく、ディープラーニングの性能が飛躍的に向上したことが原因です。" },
+    { q: "2.7 ウェブマイニングにおいて知識を取り出す取り組みとして適切なものは？", options: ["関係性は必ず正しいとは限らないので、ライトウェイトオントロジー。","関係性は決まっているので、ヘビーウェイトオントロジー。","関係性は決まっているので、ライトウェイトオントロジー。","でたらめなこともあるので、モンテカルロ法。"], ans: 0, exp: "ウェブ上のリンクなどから緩やかに構築される体系をライトウェイトオントロジーと呼びます。" },
+    { q: "2.8 2012 年にディープラーニングが注目されるきっかけとなった出来事は？", options: ["クイズ番組Jeopardy!で人間に勝利。","ILSVRCにおいて既存手法を大きく上回る精度を達成。","東ロボくんが合格ラインを突破。","囲碁で世界チャンピオンを破った。"], ans: 1, exp: "2012年のAlexNetによる画像認識コンペでの圧勝が第3次ブームの契機です。" },
+    { q: "2.9 次元の呪いに関する説明として、最も不適切なものを 1 つ選べ。", options: ["データの次元が高いと解決が難しくなる。","想定できる最大の次元数まで増やさないと精度が出ない。","次元数が大きすぎると汎化性能が悪くなる。","次元が増えるとパターンが指数関数的に増加する。"], ans: 1, exp: "次元が大きすぎると学習が困難になるため、次元を減らす（次元圧縮）ことが重要になります。" },
+    { q: "2.10 特徴抽出の説明として、最も適切なものを 1 つ選べ。", options: ["抽出された特徴量は、分類などのタスクに有用である。","SVMなどの他のモデルの入力としては使えない。","画像データは複雑なため特徴抽出は不可能である。","特徴抽出を行うと必ずデータの次元は大きくなる。"], ans: 0, exp: "CNN等で抽出した特徴量を、他の機械学習モデルの入力に使うことは一般的です。" },
+
+    // 3. 機械学習の具体的な手法 (一部抜粋・追加)
+    { q: "3.1 SVMにおいて、データを(A)空間に写像し線形分離する。その関数を(B)という。", options: ["(A)高次元 (B)カーネル","(A)高次元 (B)フーリエ","(A)低次元 (B)カーネル","(A)低次元 (B)フーリエ"], ans: 0, exp: "カーネル法により高次元に飛ばして、線形分離不可能なデータを分離します。" },
+    { q: "3.2 多クラス分類に用いられる関数として適切なものは？", options: ["ソフトマックス関数","ロジスティック関数","線形回帰","リッジ回帰"], ans: 0, exp: "合計が1（確率）になるように出力するソフトマックス関数が多クラス分類に使われます。" },
+    { q: "3.3 自己回帰モデル(AR)による分析対象例として、最も適切なものは？", options: ["株価予測","迷惑メールの分類","がん細胞の検出","顔認証"], ans: 0, exp: "時系列データ（過去の値が未来に影響する）はARモデルの得意分野です。" },
+    { q: "3.4 重心を求め、最も近いクラスタに紐づける作業を繰り返す手法は？", options: ["線形回帰","ブースティング","k-means法","主成分分析 (PCA)"], ans: 2, exp: "k-means法は非階層的クラスタリングの代表的手法です。" },
+    { q: "3.5 正解ラベルがないデータを類似度で分ける手法の名称は？", options: ["決定木","主成分分析 (PCA)","クラスタリング","交差検証"], ans: 2, exp: "教師なし学習でデータを分けることをクラスタリングといいます。" },
+    { q: "3.6 k-分割交差検証が効果的なのはどのようなときか？", options: ["学習に時間がかかるとき。","クラスの数が少ないとき。","入力データの次元が大きいとき。","データセットの件数が少ないとき。"], ans: 3, exp: "少ないデータを無駄なく学習・評価に回すために有効です。" },
+    { q: "3.7 (ア)データのスケーリング、(イ)平均0/分散1にする、(ウ)プロットして傾向を見る。", options: ["(ア)正規化 (イ)標準化 (ウ)基礎集計","(ア)標準化 (イ)正規化 (ウ)基礎集計","(ア)標準化 (イ)正則化 (ウ)特徴量抽出","(ア)正規化 (イ)標準化 (ウ)特徴量抽出"], ans: 0, exp: "平均0/分散1は標準化、代表値を計算するのは基礎集計です。" },
+    { q: "3.8 訓練データとテストデータに分ける(ア)法。訓練誤差は小さいが汎化誤差が大きい状態(イ)。", options: ["(ア)クロスバリデーション (イ)アンダーフィッティング","(ア)ホールドアウト (イ)過学習","(ア)ホールドアウト (イ)勾配消失","(ア)二分法 (イ)過学習"], ans: 1, exp: "ホールドアウト法と、未知のデータに弱い「過学習」の説明です。" },
+    { q: "3.9 特徴量間の相関が強いことで精度が悪化する(ア)。相関係数の絶対値は常に(ウ)である。", options: ["(ア)多重共線性 (ウ)1以下","(ア)過学習 (ウ)1以下","(ア)多重共線性 (ウ)1未満","(ア)線形従属性 (ウ)1"], ans: 0, exp: "マルチコリニアリティ（多重共線性）と相関係数の範囲(0〜1)です。" },
+    { q: "3.10 決定機による分類の説明として適切ではないものを 1 つ選べ。", options: ["不純度の減少分を最小にする条件分岐を繰り返す。","不純度にはジニ係数やエントロピーがある。","最大の深さはハイパーパラメータである。","バギングと組み合わせた手法はランダムフォレストである。"], ans: 0, exp: "不純度の減少分（情報利得）を「最大」にするように分岐を作ります。" },
+    { q: "3.11 ロジスティック回帰の流れ：(ア)対数オッズを予測し、(イ)を施して確率を得る。(イ)で(ウ)される。", options: ["(ア)期待値 (イ)ロジット変換 (ウ)標準化","(ア)対数オッズ (イ)ロジット変換 (ウ)正規化","(ア)対数オッズ (イ)シグモイド関数 (ウ)正規化 (※選択肢改変)","(ア)対数オッズ (イ)ロジット変換 (ウ)正規化"], ans: 1, exp: "厳密にはシグモイド関数等を使いますが、この文脈ではロジット変換の逆変換が意図されています。" },
+
+    // 4. ディープラーニング
+    { q: "4.1 ディープラーニングの説明として、最も不適切なものを 1 つ選べ。", options: ["隠れ層を深くしたものである。","他のアルゴリズムより計算量は少なくて済む。","非線形の回帰や分類ができる。","過学習に陥る可能性がある。"], ans: 1, exp: "パラメータが膨大なため、計算量は非常に多くなります。" },
+    { q: "4.2 勾配消失問題の対策として、最も不適切なものはどれか。", options: ["ReLUを使用する。","バッチ正規化を行う。","スキップ結合を組み込む。","ドロップアウトを行う。"], ans: 3, exp: "ドロップアウトは「過学習」の対策です。" },
+    { q: "4.3 単純パーセプトロンに( )を加えると非線形分類が可能になる。", options: ["隠れ層","プーリング層","活性化層","スキップ層"], ans: 0, exp: "隠れ層（中間層）により複雑な境界を表現できます。" },
+    { q: "4.4 誤差逆伝播法に関する説明として、最も適切なものを 1 つ選べ。", options: ["勾配が小さくなりすぎる問題は過学習と呼ばれる。","DNNをより深くするのが有効。","適切な活性化関数を選ぶ必要がある。","複数回の積分操作によって実現される。"], ans: 2, exp: "勾配消失を防ぐにはReLUなどの適切な活性化関数が重要です。" },
+    { q: "4.5 演算装置に関する説明として、最も不適切なものを 1 つ選べ。", options: ["言語認識や音声のモデルにはCPUを用いる。","CPUは大規模な並列演算は得意ではない。","NVIDIA製のGPUは広くサポートされている。","GoogleはTPUを開発している。"], ans: 0, exp: "言語モデル等の大規模並列計算にもGPUが必須です。" },
+    { q: "4.6 CNNを用いた学習データについて、最も適切なものは？", options: ["データ不足ならデータ拡張を行う。","バーニーおじさんのルールは厳守すべき。","同じパラメータなら必ず同じデータ数にする。","ビッグデータは加工せずそのまま使うべき。"], ans: 0, exp: "回転や反転などでデータを水増しするデータ拡張は有効です。" },
+    { q: "4.7 0以下は0、0より大きいとそのまま出力する活性化関数は？", options: ["シグモイド関数","ReLU関数","ステップ関数","ソフトマックス関数"], ans: 1, exp: "勾配消失を防ぐのに有効なReLU関数の説明です。" },
+    { q: "4.8 最終的に確率を出力する際に有用な、0から1に変換する関数は？", options: ["tanh関数","シグモイド関数","ReLU関数","ステップ関数"], ans: 1, exp: "シグモイド関数は出力を0〜1の範囲に収めます。" },
+    { q: "4.9 テストデータの一部が訓練データに紛れ込んだ場合、どうなるか？", options: ["性能が不当に高く評価される。","性能が不当に低く評価される。","学習時間が増大する。","特に問題はない。"], ans: 0, exp: "答えを知っている状態で評価するため、精度が高く見えてしまいます。" },
+    { q: "4.10 オンライン学習(1)、バッチ学習(N)、ミニバッチ学習(n)の関係は？", options: ["オンライン=1, バッチ=N, ミニバッチ=n","オンライン=N, バッチ=1, ミニバッチ=n","オンライン=N, バッチ=n, ミニバッチ=1","オンライン=N, バッチ=1, ミニバッチ=N以上"], ans: 0, exp: "一度に使うデータの数の違いです。" },
+    { q: "4.11 2つの確率分布の差を表す尺度。正解と一致するほど0に近づく。", options: ["交差エントロピー","結合エントロピー","部分エントロピー","情報エントロピー"], ans: 0, exp: "分類問題の誤差関数として定番です。" },
+    { q: "4.12 ドロップアウトの説明として適切なものは？", options: ["確率的に特定のニューロンを予測に用いない。","学習を早く打ち切る。","層を飛び越えた結合を設ける。","ペナルティ項で重みを制限する。"], ans: 0, exp: "ネットワークの一部をランダムに無効化して過学習を防ぎます。" },
+    { q: "4.13 過学習を抑制する正則化(ウ)、枝をランダムに無効化する(エ)。", options: ["(ウ)LASSO (エ)ドロップアウト","(ウ)蒸留 (エ)ドロップアウト","(ウ)AdaGrad (エ)早期打ち切り","(ウ)モメンタム (エ)ドロップアウト"], ans: 0, exp: "LASSOはL1正則化、枝の無効化はドロップアウトです。" },
+
+    // 5. 要素技術
+    { q: "5.1 CNNにおいて、フィルタを移動させる幅の呼称は？", options: ["ストローク","パディング","ストライド","スライド"], ans: 2, exp: "ストライド（Stride）は歩幅を意味します。" },
+    { q: "5.2 データ拡張の目的として、最も不適切なものは？", options: ["学習データの水増し","汎化性能の向上","過学習の抑制","学習時間の短縮"], ans: 3, exp: "データが増えるため、学習時間はむしろ「増加」します。" },
+    { q: "5.3 入力データの周囲に 0 などを埋める処理は？", options: ["パディング","ストライド","ドロップアウト","プーリング"], ans: 0, exp: "端の情報を残したりサイズを維持するパディングです。" },
+    { q: "5.4 CNNの(A)フィルタを動かす画素数のことを(B)という。", options: ["(A)フィルタ (B)エポック","(A)フィルタ (B)ストライド","(A)レイヤー (B)ストライド","(A)レイヤー (B)エポック"], ans: 1, exp: "カーネル（フィルタ）と、その移動幅（ストライド）です。" },
+    { q: "5.5 CNNに関する説明として適切なものは？", options: ["自然言語と強化学習にのみ適している。","生物の視覚情報処理にヒントを得た。","スキップ結合を加えると学習速度は低下する。","プーリング処理が必ず必要である。"], ans: 1, exp: "ネオコグニトロンなど、生物の視覚野の研究が元になっています。" },
+    { q: "5.6 中間層の値を再帰させ、時系列データに対応させたものは？", options: ["DNN","RNN","CNN","DCNN"], ans: 1, exp: "Recurrent（再帰）の頭文字をとったRNNです。" },
+    { q: "5.7 単語ベクトルにどのベクトルを重要視するかを学習させる仕組みは？", options: ["Attention","オートエンコーダ","ボルツマンマシン","GAN"], ans: 0, exp: "文脈の中の重要な部分に「注目」する仕組みです。" },
+    { q: "5.8 TransformerのEncoder側で利用されているAttentionは？", options: ["Source-Target Attention","Encoder-Decoder Attention","Self-Attention","Encoder-Attention"], ans: 2, exp: "自分自身の系列内で関係を計算するSelf-Attentionです。" },
+    { q: "5.9 Transformerの説明として、不適切なものは？", options: ["RNNを排除し、Attention機構を採用した。","並列計算ができないため時間がかかる。","遠い位置にある要素間の関係も直接考慮できる。","様々なPretrained Modelが開発された。"], ans: 1, exp: "RNNと違い並列処理が可能なので、学習が「高速」になりました。" }
+];
+
+let currentIdx = 0;
+let score = 0;
+let answered = false;
+
+// シャッフル（試験対策のため順序をバラバラにする）
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+shuffle(questions);
+
+const qText = document.getElementById("q-text");
+const qOptions = document.getElementById("q-options");
+const qCount = document.getElementById("q-count");
+const scoreCount = document.getElementById("score-count");
+const explanation = document.getElementById("explanation");
+const expText = document.getElementById("exp-text");
+const nextBtn = document.getElementById("next-btn");
+const progressBar = document.getElementById("progress-bar");
+
+function loadQuestion() {
+    answered = false;
+    explanation.style.display = "none";
+    nextBtn.style.display = "none";
+    
+    const q = questions[currentIdx];
+    qCount.innerText = `Question ${currentIdx + 1} / ${questions.length}`;
+    progressBar.style.width = `${((currentIdx) / questions.length) * 100}%`;
+    qText.innerText = q.q;
+    
+    qOptions.innerHTML = "";
+    q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = `${String.fromCharCode(65 + idx)}. ${opt}`;
+        btn.onclick = () => selectOption(idx, btn);
+        qOptions.appendChild(btn);
+    });
+}
+
+function selectOption(idx, btn) {
+    if (answered) return;
+    answered = true;
+    
+    const q = questions[currentIdx];
+    const buttons = qOptions.getElementsByTagName("button");
+    
+    if (idx === q.ans) {
+        btn.classList.add("correct");
+        score++;
+    } else {
+        btn.classList.add("wrong");
+        buttons[q.ans].classList.add("correct");
+    }
+    
+    scoreCount.innerText = `正解: ${score}`;
+    expText.innerText = q.exp;
+    explanation.style.display = "block";
+    nextBtn.style.display = "block";
+}
+
+nextBtn.onclick = () => {
+    currentIdx++;
+    if (currentIdx < questions.length) {
+        loadQuestion();
+    } else {
+        showResult();
+    }
+};
+
+function showResult() {
+    document.getElementById("quiz-screen").style.display = "none";
+    const resultScreen = document.getElementById("result-screen");
+    resultScreen.style.display = "block";
+    
+    const finalScore = document.getElementById("final-score");
+    finalScore.innerText = `${score} / ${questions.length}`;
+    
+    const feedback = document.getElementById("feedback-text");
+    const percent = (score / questions.length) * 100;
+    if (percent >= 90) feedback.innerText = "完璧です！この調子で本番に臨みましょう。";
+    else if (percent >= 70) feedback.innerText = "合格圏内です。間違えた部分を復習しましょう。";
+    else feedback.innerText = "もう一度テキストを見直して、繰り返し挑戦しましょう！";
+}
+
+loadQuestion();
+</script>
+
+</body>
+</html>
